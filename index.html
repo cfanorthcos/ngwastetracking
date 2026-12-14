@@ -3096,17 +3096,20 @@ function writeToSheet(payload){
 
 // ---------- Slack weekly report ----------
 const SLACK_REPORT_ITEMS = [
-  { item:'Biscuits',          reportUnit:'each',  label:'Biscuit w/ Jelly (204)' },
-  { item:'Spicy Breakfast',   reportUnit:'lb',    label:'Chicken, Bkfst Filet Spicy (6121)' },
-  { item:'Breakfast Filet',   reportUnit:'lb',    label:'Chicken, Breakfast Filets (72)' },
-  { item:'Spicy',             reportUnit:'lb',    label:'Chicken, Filet Spicy PC (3581)' },
-  { item:'Filet',             reportUnit:'lb',    label:'Chicken, Filets (1)' },
-  { item:'Nuggets',           reportUnit:'lb',    label:'Chicken, Nuggets (70)' },
-  { item:'Strips',            reportUnit:'lb',    label:'Chicken, Tenders (3201)' },
-  { items:['Scrambled Eggs','Yellow Folds','Egg Whites'], reportUnit:'lb', label:'Egg, Scrambled Blend (69)', eachOz:3 },
-  { item:'Mac & Cheese',      reportUnit:'lb',    label:'Macaroni & Cheese (13701)' },
-  { item:'Mini\'s',           reportUnit:'tray',  label:'Roll, Mini Yeast (562)' },
-  { item:'Sausage',           reportUnit:'each',  label:'Sausage, Precooked 4/10# Boxes (1909)' },
+  { item:'Biscuits',          reportUnit:'each',  label:'Biscuit w/ Jelly' },
+  { item:'Spicy Breakfast',   reportUnit:'lb',    label:'Chicken, Bkfst Filet Spicy' },
+  { item:'Breakfast Filet',   reportUnit:'lb',    label:'Chicken, Breakfast Filets' },
+  { item:'Spicy',             reportUnit:'lb',    label:'Chicken, Filet Spicy PC' },
+  { item:'Filet',             reportUnit:'lb',    label:'Chicken, Filets' },
+  // No built-in grilled items; these match a custom item added under any of these names (case-insensitive)
+  { items:['Grilled Filet','Grilled Filets','Grilled Chicken','Grilled'], reportUnit:'lb', label:'Chicken, Filets, Grilled' },
+  { item:'Nuggets',           reportUnit:'lb',    label:'Chicken, Nuggets' },
+  { items:['Grilled Nuggets','Grilled Nugget','Grilled Nugs'], reportUnit:'lb', label:'Chicken, Nuggets, Grilled' },
+  { item:'Strips',            reportUnit:'lb',    label:'Chicken, Tenders' },
+  { items:['Scrambled Eggs','Yellow Folds','Egg Whites'], reportUnit:'lb', label:'Egg, Scrambled Blend', eachOz:3 },
+  { item:'Mac & Cheese',      reportUnit:'lb',    label:'Macaroni & Cheese' },
+  { item:'Mini\'s',           reportUnit:'tray',  label:'Roll, Mini Yeast' },
+  { item:'Sausage',           reportUnit:'each',  label:'Sausage, Precooked' },
 ];
 
 function getLastWeekBounds(){
@@ -3119,9 +3122,9 @@ function getLastWeekBounds(){
 }
 
 function slackItemTotal(entries, cfg){
-  const items = cfg.items ? cfg.items : [cfg.item];
+  const items = (cfg.items ? cfg.items : [cfg.item]).map(n => n.trim().toLowerCase());
   let total = 0;
-  entries.filter(e => items.includes(e.item)).forEach(e => {
+  entries.filter(e => items.includes(String(e.item || '').trim().toLowerCase())).forEach(e => {
     const qty = parseFloat(e.qty) || 0;
     if(cfg.reportUnit === 'lb'){
       if(e.unit === 'lb') total += qty;
